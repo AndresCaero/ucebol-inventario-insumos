@@ -2,7 +2,7 @@
 
 Inventario de insumos médicos y de prácticas odontológicas de la Clínica UCEBOL: entradas por compra con lote y vencimiento, hasta 3 almacenes, salidas según la ficha pagada en caja (FEFO) y alertas de vencimiento y stock mínimo. Solo entradas y salidas, sin ventas.
 
-**Estado:** planificado. Todavía no hay código; el plan está listo para la fase 1.
+**Estado:** archivado (solo lectura). Se cerró en la etapa de plan: tiene el PRD y las decisiones de arquitectura, pero no tiene código.
 
 ## Documentos
 
