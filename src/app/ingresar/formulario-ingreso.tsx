@@ -48,7 +48,7 @@ export function FormularioIngreso() {
         <input name="password" type="password" autoComplete="current-password" required className="campo" aria-invalid={!!error} />
       </label>
       {error && (
-        <p role="alert" className="rounded-md bg-alerta-claro px-3 py-2 text-sm text-alerta">
+        <p role="alert" className="aviso-entra rounded-md bg-alerta-claro px-3 py-2 text-sm text-alerta">
           {error}
         </p>
       )}

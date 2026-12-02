@@ -50,7 +50,7 @@ export function CambiarContrasena() {
       {mensaje && (
         <p
           role={mensaje.ok ? "status" : "alert"}
-          className={`rounded-md px-3 py-2 text-sm ${mensaje.ok ? "bg-ok-claro text-ok" : "bg-alerta-claro text-alerta"}`}
+          className={`aviso-entra rounded-md px-3 py-2 text-sm ${mensaje.ok ? "bg-ok-claro text-ok" : "bg-alerta-claro text-alerta"}`}
         >
           {mensaje.texto}
         </p>

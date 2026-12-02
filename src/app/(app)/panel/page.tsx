@@ -64,7 +64,7 @@ async function Contenido() {
       </div>
 
       {urgentes > 0 && (
-        <p className="rounded-md bg-alerta-claro px-4 py-3 text-alerta">
+        <p className="aviso-entra atencion rounded-md bg-alerta-claro px-4 py-3 text-alerta">
           Hay {urgentes} {urgentes === 1 ? "lote vencido o por vencer" : "lotes vencidos o por vencer"} en 30 días.{" "}
           <Link href="/alertas" className="font-semibold underline">
             Ver alertas

@@ -131,7 +131,7 @@ export function FormularioAjuste({
         {motivo === "CONTEO" && " El conteo se guarda completo aunque no haya diferencias."}
       </p>
       {error && (
-        <p role="alert" className="rounded-md bg-alerta-claro px-3 py-2 text-alerta">
+        <p role="alert" className="aviso-entra rounded-md bg-alerta-claro px-3 py-2 text-alerta">
           {error}
         </p>
       )}

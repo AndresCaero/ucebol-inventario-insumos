@@ -76,7 +76,7 @@ export function Aviso({ tono = "info", children }: { tono?: "info" | "error" | "
           ? "bg-aviso-claro text-aviso"
           : "bg-acento-claro text-acento-oscuro";
   return (
-    <p role={tono === "error" ? "alert" : "status"} className={`rounded-md px-3 py-2 text-sm ${t}`}>
+    <p role={tono === "error" ? "alert" : "status"} className={`aviso-entra rounded-md px-3 py-2 text-sm ${t}`}>
       {children}
     </p>
   );

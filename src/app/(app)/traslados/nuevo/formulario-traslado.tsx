@@ -82,7 +82,7 @@ export function FormularioTraslado({
           Qué se traslada
         </h2>
         {lineas.map((l, i) => (
-          <fieldset key={l.key} className="caja grid gap-4 p-4 sm:grid-cols-[3fr_1fr_auto] sm:items-end">
+          <fieldset key={l.key} className="linea-nueva caja grid gap-4 p-4 sm:grid-cols-[3fr_1fr_auto] sm:items-end">
             <legend className="sr-only">Insumo {i + 1}</legend>
             <SelectorInsumo insumos={insumos} value={l.supplyId} onChange={(id) => update(l.key, { supplyId: id })} extra={(id) => `hay ${hay[id] ?? 0}`} />
             <label className="block">
@@ -109,7 +109,7 @@ export function FormularioTraslado({
         <textarea className="campo" rows={2} maxLength={500} value={notas} onChange={(e) => setNotas(e.target.value)} />
       </label>
       {error && (
-        <p role="alert" className="rounded-md bg-alerta-claro px-3 py-2 text-alerta">
+        <p role="alert" className="aviso-entra rounded-md bg-alerta-claro px-3 py-2 text-alerta">
           {error}
         </p>
       )}

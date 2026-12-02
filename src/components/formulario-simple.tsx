@@ -75,7 +75,7 @@ export function FormularioSimple({
       {state && (
         <p
           role={state.ok ? "status" : "alert"}
-          className={`rounded-md px-3 py-2 text-sm ${state.ok ? "bg-ok-claro text-ok" : "bg-alerta-claro text-alerta"}`}
+          className={`aviso-entra rounded-md px-3 py-2 text-sm ${state.ok ? "bg-ok-claro text-ok" : "bg-alerta-claro text-alerta"}`}
         >
           {state.ok ? exito : state.error}
         </p>

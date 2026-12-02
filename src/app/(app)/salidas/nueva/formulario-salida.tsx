@@ -139,7 +139,7 @@ export function FormularioSalida({
 
         <div id="aviso-ficha" aria-live="polite" className="sm:col-span-2 lg:col-span-4">
           {aviso?.repetida && (
-            <p role="alert" className="rounded-md bg-alerta-claro px-3 py-2 text-sm text-alerta">
+            <p role="alert" className="sacude rounded-md bg-alerta-claro px-3 py-2 text-sm text-alerta">
               La ficha {aviso.ficha} ya se entregó en este almacén:{" "}
               <Link href={`/salidas/${aviso.repetida.id}`} className="font-semibold underline">
                 salida S-{aviso.repetida.number} del {aviso.repetida.fecha}
@@ -148,7 +148,7 @@ export function FormularioSalida({
             </p>
           )}
           {aviso && aviso.otros.length > 0 && (
-            <p className="mt-2 rounded-md bg-aviso-claro px-3 py-2 text-sm text-aviso">
+            <p className="aviso-entra mt-2 rounded-md bg-aviso-claro px-3 py-2 text-sm text-aviso">
               Ojo: esta ficha también figura en{" "}
               {aviso.otros.map((o, i) => (
                 <span key={o.id}>
@@ -195,7 +195,7 @@ export function FormularioSalida({
           const pedida = Number(l.cantidad);
           const noAlcanza = disponibleLinea !== null && Number.isFinite(pedida) && pedida > disponibleLinea;
           return (
-            <fieldset key={l.key} className="caja grid gap-4 p-4 sm:grid-cols-[3fr_1fr_auto] sm:items-end">
+            <fieldset key={l.key} className="linea-nueva caja grid gap-4 p-4 sm:grid-cols-[3fr_1fr_auto] sm:items-end">
               <legend className="sr-only">Insumo {i + 1}</legend>
               <SelectorInsumo
                 insumos={insumos}
@@ -241,7 +241,7 @@ export function FormularioSalida({
       </label>
 
       {error && (
-        <p role="alert" className="rounded-md bg-alerta-claro px-3 py-2 text-alerta">
+        <p role="alert" className={`${repetida ? "sacude" : "aviso-entra"} rounded-md bg-alerta-claro px-3 py-2 text-alerta`}>
           {error}{" "}
           {repetida && (
             <Link href={`/salidas/${repetida.id}`} className="font-semibold underline">

@@ -174,3 +174,175 @@
     text-underline-offset: 2px;
   }
 }
+
+/* =====================================================================
+   Movimiento
+   Pantalla de trabajo: el movimiento informa, no decora. Rápido, con
+   desaceleración natural, y siempre desde un estado ya visible.
+   Momento principal: los lotes de una salida aparecen en orden FEFO y el
+   primero (el que se saca del estante) se ilumina.
+   ===================================================================== */
+
+@theme {
+  --ease-llega: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-sale: cubic-bezier(0.4, 0, 1, 1);
+}
+
+@keyframes aparece {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+
+@keyframes aviso-entra {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+}
+
+/* Una sola sacudida corta: "esta ficha ya se entregó". */
+@keyframes sacude {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  20% {
+    transform: translateX(-5px);
+  }
+  40% {
+    transform: translateX(4px);
+  }
+  60% {
+    transform: translateX(-3px);
+  }
+  80% {
+    transform: translateX(2px);
+  }
+}
+
+/* El lote que hay que entregar primero se enciende y vuelve a su color. */
+@keyframes primero {
+  0%,
+  35% {
+    background-color: var(--color-acento-claro);
+  }
+}
+
+/* Lo urgente se nota una vez al llegar (sin bucles infinitos). */
+@keyframes atencion {
+  0% {
+    box-shadow: 0 0 0 0 color-mix(in oklab, var(--color-alerta) 35%, transparent);
+  }
+  100% {
+    box-shadow: 0 0 0 10px color-mix(in oklab, var(--color-alerta) 0%, transparent);
+  }
+}
+
+@layer components {
+  /* Cada pantalla entra con un deslizamiento corto (ver (app)/template.tsx). */
+  .aparece {
+    animation: aparece 240ms var(--ease-llega) both;
+  }
+
+  /* Avisos de éxito, error y alerta al aparecer. */
+  .aviso-entra {
+    animation: aviso-entra 220ms var(--ease-llega) both;
+  }
+
+  .sacude {
+    animation:
+      aviso-entra 160ms var(--ease-llega) both,
+      sacude 360ms ease-in-out 120ms;
+  }
+
+  /* Línea nueva de un formulario: aparece donde se agregó. */
+  .linea-nueva {
+    animation: aparece 200ms var(--ease-llega) both;
+  }
+
+  /* Lotes de una salida en orden FEFO, uno tras otro (la demora va en línea, con tope). */
+  .lote-fefo {
+    animation: aparece 260ms var(--ease-llega) both;
+  }
+  /* Celdas del primer lote de cada insumo: se encienden y vuelven a su color. */
+  .celda-primero {
+    animation: primero 1600ms ease-out 250ms;
+  }
+
+  .atencion {
+    animation: atencion 900ms ease-out 300ms 2;
+  }
+
+  /* Respuesta al presionar: el botón se hunde apenas. */
+  .boton {
+    transition:
+      background-color 120ms ease-out,
+      border-color 120ms ease-out,
+      transform 100ms var(--ease-sale),
+      box-shadow 120ms ease-out;
+  }
+  .boton:active:not(:disabled) {
+    transform: scale(0.98);
+  }
+
+  .campo {
+    transition:
+      border-color 120ms ease-out,
+      outline-color 120ms ease-out;
+  }
+
+  /* Filas: el resaltado acompaña al puntero sin moverse. */
+  .tabla tbody tr {
+    transition: background-color 120ms ease-out;
+  }
+  .tabla tbody tr:hover {
+    background-color: color-mix(in oklab, var(--color-banco) 55%, transparent);
+  }
+}
+
+/* Superficies del navegador con la paleta del sistema. */
+@layer base {
+  ::selection {
+    background: var(--color-acento-claro);
+    color: var(--color-tinta);
+  }
+  input,
+  textarea {
+    caret-color: var(--color-acento);
+  }
+  html {
+    scrollbar-color: var(--color-filete) transparent;
+  }
+}
+
+/* Movimiento reducido: sin desplazamientos ni sacudidas; quedan los cambios de
+   color y opacidad que confirman una acción o señalan el lote a entregar. */
+@media (prefers-reduced-motion: reduce) {
+  .aparece,
+  .linea-nueva,
+  .lote-fefo,
+  .aviso-entra {
+    animation-name: aparece-quieto;
+    animation-duration: 160ms;
+  }
+  .sacude {
+    animation: aparece-quieto 160ms ease-out both;
+  }
+  .atencion {
+    animation: none;
+  }
+  .boton:active:not(:disabled) {
+    transform: none;
+  }
+  .animate-pulse {
+    animation: none;
+  }
+}
+
+@keyframes aparece-quieto {
+  from {
+    opacity: 0;
+  }
+}

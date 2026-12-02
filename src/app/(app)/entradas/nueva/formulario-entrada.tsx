@@ -118,7 +118,7 @@ export function FormularioEntrada({
           const insumo = porId.get(l.supplyId);
           const vence = insumo?.tracksExpiry ?? true;
           return (
-            <fieldset key={l.key} className="caja grid gap-4 p-4 sm:grid-cols-2 lg:grid-cols-[2.2fr_1fr_1fr_0.8fr_1fr_auto] lg:items-end">
+            <fieldset key={l.key} className="linea-nueva caja grid gap-4 p-4 sm:grid-cols-2 lg:grid-cols-[2.2fr_1fr_1fr_0.8fr_1fr_auto] lg:items-end">
               <legend className="sr-only">Línea {i + 1}</legend>
               <SelectorInsumo insumos={insumos} value={l.supplyId} onChange={(id) => update(l.key, { supplyId: id })} />
               <label className="block">
@@ -177,7 +177,7 @@ export function FormularioEntrada({
       </div>
 
       {error && (
-        <p role="alert" className="rounded-md bg-alerta-claro px-3 py-2 text-alerta">
+        <p role="alert" className="aviso-entra rounded-md bg-alerta-claro px-3 py-2 text-alerta">
           {error}
         </p>
       )}

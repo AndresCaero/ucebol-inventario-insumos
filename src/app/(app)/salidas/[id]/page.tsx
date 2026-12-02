@@ -35,6 +35,7 @@ async function Contenido({
   if (!s) notFound();
   const hoy = todayLaPaz();
   const nueva = sp.nueva === "1";
+  let fila = 0;
 
   return (
     <>
@@ -84,8 +85,17 @@ async function Contenido({
               <tbody>
                 {s.lines.map((l) => {
                   const movs = s.movements.filter((m) => m.supplyId === l.supplyId);
-                  return movs.map((m, i) => (
-                    <tr key={m.id}>
+                  return movs.map((m, i) => {
+                    // Recién registrada: los lotes aparecen en orden FEFO (demora con tope)
+                    // y el primero de cada insumo se enciende, porque es el que se saca primero.
+                    const orden = fila++;
+                    const primero = nueva && i === 0 ? "celda-primero" : "";
+                    return (
+                    <tr
+                      key={m.id}
+                      className={nueva ? "lote-fefo" : undefined}
+                      style={nueva ? { animationDelay: `${Math.min(orden * 70, 420)}ms` } : undefined}
+                    >
                       {i === 0 && (
                         <td rowSpan={movs.length}>
                           <Link href={`/kardex?insumo=${l.supply.id}&almacen=${s.warehouseId}`} className="enlace">
@@ -96,16 +106,17 @@ async function Contenido({
                           </span>
                         </td>
                       )}
-                      <td className="font-mono text-sm whitespace-nowrap">{m.lot.lotCode}</td>
-                      <td>
+                      <td className={`font-mono text-sm whitespace-nowrap ${primero}`}>{m.lot.lotCode}</td>
+                      <td className={primero}>
                         <Vence expiresAt={m.lot.expiresAt} hoy={hoy} />
                       </td>
-                      <td className="num">{-m.quantity}</td>
-                      <td className="num">
+                      <td className={`num ${primero}`}>{-m.quantity}</td>
+                      <td className={`num ${primero}`}>
                         <Monto cents={-m.quantity * m.unitCostCents} />
                       </td>
                     </tr>
-                  ));
+                    );
+                  });
                 })}
               </tbody>
               <tfoot>
