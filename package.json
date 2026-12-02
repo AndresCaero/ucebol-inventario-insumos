@@ -18,6 +18,7 @@
     "db:seed": "prisma db seed",
     "db:crear-admin": "tsx prisma/crear-admin.ts",
     "db:verificar": "tsx prisma/verificar.ts",
+    "db:inicializar": "tsx prisma/inicializar.ts",
     "db:studio": "prisma studio",
     "db:reset": "prisma migrate reset"
   },

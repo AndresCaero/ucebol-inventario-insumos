@@ -15,6 +15,7 @@ import "dotenv/config";
 import { hashPassword } from "better-auth/crypto";
 import { prisma } from "../src/lib/db";
 import type { Role, SupplyCategory } from "../src/generated/prisma/enums";
+import { createWarehouses } from "./inicializar";
 import { seedOperations } from "./seed-operaciones";
 
 function seedPassword(): string {
@@ -41,13 +42,6 @@ async function seedUser(email: string, name: string, role: Role, passwordHash: s
     },
   });
 }
-
-/** Los tres almacenes de la clínica. El General se usa poco: arranca inactivo. */
-export const WAREHOUSES = [
-  { code: "PB", name: "Insumos Planta Baja", active: true, sortOrder: 1 },
-  { code: "P1", name: "Insumos 1er Piso", active: true, sortOrder: 2 },
-  { code: "GEN", name: "Almacén General", active: false, sortOrder: 3 },
-];
 
 type SupplySeed = {
   code: string;
@@ -93,7 +87,7 @@ const TEACHERS = ["Dra. María Fernández", "Dr. Jorge Suárez", "Dra. Lucía Ro
 const SUBJECTS = ["Clínica Integral I", "Operatoria Dental II", "Cirugía Bucal I", "Endodoncia I", "Odontopediatría"];
 
 async function seedCatalogs() {
-  for (const w of WAREHOUSES) await prisma.warehouse.upsert({ where: { code: w.code }, create: w, update: {} });
+  await createWarehouses();
   for (const s of SUPPLIES) await prisma.supply.upsert({ where: { code: s.code }, create: s, update: {} });
   for (const s of SUPPLIERS) await prisma.supplier.upsert({ where: { nit: s.nit }, create: s, update: {} });
   for (const name of PRACTICES) await prisma.practice.upsert({ where: { name }, create: { name }, update: {} });
