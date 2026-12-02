@@ -1,0 +1,448 @@
+// =====================================================================
+//  Inventario de insumos · Clínica UCEBOL
+//  Base de datos: PostgreSQL (Neon) · ORM: Prisma 7
+//
+//  Reglas (ADR-0002):
+//  - Existencias por (lote, almacén). Cada línea de compra crea su propio
+//    lote, con su vencimiento y su costo: el inventario se valoriza por lote.
+//  - El kardex (`Movement`) es de solo escritura: un trigger impide modificar
+//    o borrar movimientos (ver la migración inicial).
+//  - Las salidas descuentan primero el lote que vence antes (FEFO), dentro
+//    de una transacción.
+//  - La ficha de caja es una referencia externa única por almacén.
+//  - Montos en enteros: centavos de boliviano.
+// =====================================================================
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// ---------------------------------------------------------------------
+//  Enumeraciones
+// ---------------------------------------------------------------------
+
+enum Role {
+  RESPONSABLE // responsable de almacén: registra entradas, salidas, traslados y ajustes
+  ADMINISTRACION // todo lo anterior + almacenes, usuarios y reportes
+  AUDITORIA // solo lectura
+}
+
+/// Categoría del insumo.
+enum SupplyCategory {
+  MEDICO
+  ODONTOLOGICO
+}
+
+/// Tipo de movimiento del kardex.
+enum MovementType {
+  ENTRADA // compra
+  SALIDA // entrega por ficha de caja
+  TRASLADO_SALIDA // sale del almacén de origen
+  TRASLADO_ENTRADA // entra al almacén de destino
+  AJUSTE // merma, vencido, conteo físico (con signo)
+}
+
+/// A quién se entrega según la ficha de caja.
+enum RecipientType {
+  ESTUDIANTE
+  PACIENTE
+}
+
+/// Motivo de un ajuste de inventario.
+enum AdjustmentReason {
+  CONTEO // conteo físico
+  VENCIDO // baja por vencimiento
+  MERMA // rotura, pérdida, deterioro
+  OTRO
+}
+
+// ---------------------------------------------------------------------
+//  Usuarios (tablas de Better Auth)
+// ---------------------------------------------------------------------
+
+model User {
+  id            String   @id
+  name          String
+  email         String   @unique
+  emailVerified Boolean  @default(false)
+  image         String?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  role   Role    @default(RESPONSABLE)
+  active Boolean @default(true) // sin acceso: no puede iniciar sesión (su historia queda)
+
+  sessions    Session[]
+  accounts    Account[]
+  purchases   Purchase[]
+  dispatches  Dispatch[]
+  transfers   Transfer[]
+  adjustments Adjustment[]
+  movements   Movement[]
+
+  @@map("user")
+}
+
+model Session {
+  id        String   @id
+  expiresAt DateTime
+  token     String   @unique
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  ipAddress String?
+  userAgent String?
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("session")
+}
+
+model Account {
+  id                    String    @id
+  accountId             String
+  providerId            String
+  userId                String
+  user                  User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  accessToken           String?
+  refreshToken          String?
+  idToken               String?
+  accessTokenExpiresAt  DateTime?
+  refreshTokenExpiresAt DateTime?
+  scope                 String?
+  password              String?
+  createdAt             DateTime  @default(now())
+  updatedAt             DateTime  @updatedAt
+
+  @@index([userId])
+  @@map("account")
+}
+
+model Verification {
+  id         String   @id
+  identifier String
+  value      String
+  expiresAt  DateTime
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@index([identifier])
+  @@map("verification")
+}
+
+// ---------------------------------------------------------------------
+//  Estructura y catálogos
+// ---------------------------------------------------------------------
+
+/// Almacén (hasta 3; hoy 2 activos). No se crean desde la app: se renombran y activan.
+model Warehouse {
+  id        String   @id @default(cuid())
+  code      String   @unique // PB, P1, GEN
+  name      String   @unique
+  active    Boolean  @default(true)
+  sortOrder Int      @default(0)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  stocks       Stock[]
+  movements    Movement[]
+  purchases    Purchase[]
+  dispatches   Dispatch[]
+  transfersOut Transfer[]   @relation("TransferFrom")
+  transfersIn  Transfer[]   @relation("TransferTo")
+  adjustments  Adjustment[]
+}
+
+/// Insumo médico u odontológico.
+model Supply {
+  id           String         @id @default(cuid())
+  code         String         @unique // código interno, p. ej. MED-001
+  name         String
+  presentation String? // p. ej. "Caja x 100"
+  unit         String         @default("unidad") // unidad en la que se cuenta: unidad, par, frasco…
+  category     SupplyCategory
+  minStock     Int            @default(0) // sobre el total de los almacenes activos
+  tracksExpiry Boolean        @default(true) // falso: instrumental sin vencimiento
+  active       Boolean        @default(true)
+  createdAt    DateTime       @default(now())
+  updatedAt    DateTime       @updatedAt
+
+  lots            Lot[]
+  stocks          Stock[]
+  movements       Movement[]
+  purchaseLines   PurchaseLine[]
+  dispatchLines   DispatchLine[]
+  transferLines   TransferLine[]
+  adjustmentLines AdjustmentLine[]
+
+  @@index([name])
+  @@index([category])
+}
+
+model Supplier {
+  id        String   @id @default(cuid())
+  name      String
+  nit       String?  @unique
+  phone     String?
+  notes     String?
+  active    Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  purchases Purchase[]
+
+  @@index([name])
+}
+
+/// Práctica o servicio que figura en la ficha de caja.
+model Practice {
+  id         String     @id @default(cuid())
+  name       String     @unique
+  active     Boolean    @default(true)
+  createdAt  DateTime   @default(now())
+  dispatches Dispatch[]
+}
+
+model Teacher {
+  id         String     @id @default(cuid())
+  name       String     @unique
+  active     Boolean    @default(true)
+  createdAt  DateTime   @default(now())
+  dispatches Dispatch[]
+}
+
+model Subject {
+  id         String     @id @default(cuid())
+  name       String     @unique
+  active     Boolean    @default(true)
+  createdAt  DateTime   @default(now())
+  dispatches Dispatch[]
+}
+
+// ---------------------------------------------------------------------
+//  Lotes, existencias y kardex
+// ---------------------------------------------------------------------
+
+/// Lote de compra: lo crea cada línea de compra, con su vencimiento y su costo.
+model Lot {
+  id            String    @id @default(cuid())
+  supplyId      String
+  supply        Supply    @relation(fields: [supplyId], references: [id])
+  lotCode       String // número de lote del fabricante ("S/L" si no tiene)
+  expiresAt     DateTime? // nulo: no vence. Se guarda al mediodía de La Paz.
+  unitCostCents Int // costo unitario de compra (Bs, centavos)
+  receivedAt    DateTime // fecha de compra (desempate FEFO)
+  createdAt     DateTime  @default(now())
+
+  purchaseLine    PurchaseLine?
+  stocks          Stock[]
+  movements       Movement[]
+  adjustmentLines AdjustmentLine[]
+
+  @@index([supplyId, expiresAt])
+}
+
+/// Existencia de un lote en un almacén. Se mantiene en la misma transacción
+/// que el movimiento del kardex y se puede verificar contra él.
+model Stock {
+  id          String    @id @default(cuid())
+  lotId       String
+  lot         Lot       @relation(fields: [lotId], references: [id])
+  warehouseId String
+  warehouse   Warehouse @relation(fields: [warehouseId], references: [id])
+  supplyId    String
+  supply      Supply    @relation(fields: [supplyId], references: [id])
+  quantity    Int       @default(0)
+  updatedAt   DateTime  @updatedAt
+
+  @@unique([lotId, warehouseId])
+  @@index([warehouseId, supplyId])
+}
+
+/// Kardex: un renglón por lote y almacén afectado. Inmutable (trigger).
+model Movement {
+  id            Int          @id @default(autoincrement()) // orden de registro
+  type          MovementType
+  date          DateTime // fecha de la operación
+  supplyId      String
+  supply        Supply       @relation(fields: [supplyId], references: [id])
+  lotId         String
+  lot           Lot          @relation(fields: [lotId], references: [id])
+  warehouseId   String
+  warehouse     Warehouse    @relation(fields: [warehouseId], references: [id])
+  quantity      Int // con signo: + entra, − sale
+  unitCostCents Int // costo del lote (valorización por lote)
+  userId        String
+  user          User         @relation(fields: [userId], references: [id])
+  purchaseId    String?
+  purchase      Purchase?    @relation(fields: [purchaseId], references: [id])
+  dispatchId    String?
+  dispatch      Dispatch?    @relation(fields: [dispatchId], references: [id])
+  transferId    String?
+  transfer      Transfer?    @relation(fields: [transferId], references: [id])
+  adjustmentId  String?
+  adjustment    Adjustment?  @relation(fields: [adjustmentId], references: [id])
+  createdAt     DateTime     @default(now())
+
+  @@index([supplyId, warehouseId, id])
+  @@index([lotId, warehouseId])
+  @@index([date])
+  @@index([dispatchId])
+}
+
+// ---------------------------------------------------------------------
+//  Operaciones
+// ---------------------------------------------------------------------
+
+/// Entrada por compra (ya hecha). Todas sus líneas entran a un almacén.
+model Purchase {
+  id            String    @id @default(cuid())
+  number        Int       @unique @default(autoincrement()) // E-1, E-2…
+  date          DateTime // fecha de compra
+  supplierId    String
+  supplier      Supplier  @relation(fields: [supplierId], references: [id])
+  warehouseId   String
+  warehouse     Warehouse @relation(fields: [warehouseId], references: [id])
+  invoiceNumber String? // factura o nota del proveedor
+  notes         String?
+  totalCents    Int
+  createdById   String
+  createdBy     User      @relation(fields: [createdById], references: [id])
+  createdAt     DateTime  @default(now())
+
+  lines     PurchaseLine[]
+  movements Movement[]
+
+  @@index([date])
+  @@index([supplierId])
+}
+
+model PurchaseLine {
+  id            String   @id @default(cuid())
+  purchaseId    String
+  purchase      Purchase @relation(fields: [purchaseId], references: [id], onDelete: Cascade)
+  supplyId      String
+  supply        Supply   @relation(fields: [supplyId], references: [id])
+  lotId         String   @unique
+  lot           Lot      @relation(fields: [lotId], references: [id])
+  quantity      Int
+  unitCostCents Int
+  subtotalCents Int
+
+  @@index([purchaseId])
+}
+
+/// Salida por ficha de caja. La ficha es única por almacén.
+model Dispatch {
+  id             String        @id @default(cuid())
+  number         Int           @unique @default(autoincrement()) // S-1, S-2…
+  date           DateTime // fecha de entrega
+  warehouseId    String
+  warehouse      Warehouse     @relation(fields: [warehouseId], references: [id])
+  ticketNumber   String // número de la ficha de caja (normalizado)
+  ticketDate     DateTime // fecha de la ficha
+  recipientType  RecipientType
+  recipientName  String // paciente o estudiante, como figura en la ficha
+  practiceId     String?
+  practice       Practice?     @relation(fields: [practiceId], references: [id])
+  teacherId      String?
+  teacher        Teacher?      @relation(fields: [teacherId], references: [id])
+  subjectId      String?
+  subject        Subject?      @relation(fields: [subjectId], references: [id])
+  notes          String?
+  totalCostCents Int // valor de lo entregado, al costo de cada lote
+  createdById    String
+  createdBy      User          @relation(fields: [createdById], references: [id])
+  createdAt      DateTime      @default(now())
+
+  lines     DispatchLine[]
+  movements Movement[]
+
+  @@unique([warehouseId, ticketNumber])
+  @@index([date])
+  @@index([ticketNumber])
+}
+
+model DispatchLine {
+  id         String   @id @default(cuid())
+  dispatchId String
+  dispatch   Dispatch @relation(fields: [dispatchId], references: [id], onDelete: Cascade)
+  supplyId   String
+  supply     Supply   @relation(fields: [supplyId], references: [id])
+  quantity   Int
+  costCents  Int // suma de cantidad × costo de cada lote descontado
+
+  @@index([dispatchId])
+}
+
+/// Traslado entre almacenes: cada lote sale del origen y entra al destino.
+model Transfer {
+  id              String    @id @default(cuid())
+  number          Int       @unique @default(autoincrement()) // T-1…
+  date            DateTime
+  fromWarehouseId String
+  fromWarehouse   Warehouse @relation("TransferFrom", fields: [fromWarehouseId], references: [id])
+  toWarehouseId   String
+  toWarehouse     Warehouse @relation("TransferTo", fields: [toWarehouseId], references: [id])
+  notes           String?
+  createdById     String
+  createdBy       User      @relation(fields: [createdById], references: [id])
+  createdAt       DateTime  @default(now())
+
+  lines     TransferLine[]
+  movements Movement[]
+
+  @@index([date])
+}
+
+model TransferLine {
+  id         String   @id @default(cuid())
+  transferId String
+  transfer   Transfer @relation(fields: [transferId], references: [id], onDelete: Cascade)
+  supplyId   String
+  supply     Supply   @relation(fields: [supplyId], references: [id])
+  quantity   Int
+
+  @@index([transferId])
+}
+
+/// Ajuste de inventario con motivo (conteo físico, vencido, merma).
+model Adjustment {
+  id          String           @id @default(cuid())
+  number      Int              @unique @default(autoincrement()) // A-1…
+  date        DateTime
+  warehouseId String
+  warehouse   Warehouse        @relation(fields: [warehouseId], references: [id])
+  reason      AdjustmentReason
+  notes       String?
+  createdById String
+  createdBy   User             @relation(fields: [createdById], references: [id])
+  createdAt   DateTime         @default(now())
+
+  lines     AdjustmentLine[]
+  movements Movement[]
+
+  @@index([date])
+}
+
+/// Línea de ajuste por lote. Guarda lo que decía el sistema y lo que quedó
+/// (en un conteo, lo contado).
+model AdjustmentLine {
+  id              String     @id @default(cuid())
+  adjustmentId    String
+  adjustment      Adjustment @relation(fields: [adjustmentId], references: [id], onDelete: Cascade)
+  supplyId        String
+  supply          Supply     @relation(fields: [supplyId], references: [id])
+  lotId           String
+  lot             Lot        @relation(fields: [lotId], references: [id])
+  systemQuantity  Int // existencia antes del ajuste
+  countedQuantity Int // existencia después del ajuste
+  delta           Int // countedQuantity − systemQuantity
+
+  @@index([adjustmentId])
+}

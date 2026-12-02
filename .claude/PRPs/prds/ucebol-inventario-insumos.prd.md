@@ -38,12 +38,14 @@ Sabremos que acertamos cuando el conteo físico mensual coincida con el sistema 
 
 ## Preguntas abiertas
 
-- [ ] ¿Qué datos trae la ficha de caja (número, fecha, paciente o estudiante, práctica, lista de insumos)? ¿Tiene código de barras o QR?
-- [ ] ¿Las prácticas odontológicas son de estudiantes de la carrera, de pacientes de la clínica o de ambos? ¿Hay que reportar consumo por práctica, docente o materia?
-- [ ] ¿Quién registra las compras: la responsable de almacén o administración?
-- [ ] ¿Cuáles son los 3 almacenes y cuál es el inactivo?
-- [ ] ¿Hay insumos sin vencimiento (instrumental) o que se controlan por unidad con número de serie?
-- [ ] ¿Se valoriza el inventario a costo promedio o por lote?
+Respondidas por el Jefe de Sistemas el 2026-12-02:
+
+- [x] ¿Qué datos trae la ficha de caja? **Número, fecha, paciente o estudiante, práctica o servicio y la lista de insumos con cantidades. No trae código de barras ni QR: el número se escribe a mano.**
+- [x] ¿De quién son las prácticas odontológicas? **Solo de estudiantes de la carrera.** ¿Hay que reportar consumo? **Sí: por práctica o servicio, por docente y por materia.** Por eso la salida guarda práctica, docente y materia (catálogos simples), además de la persona que figura en la ficha.
+- [x] ¿Quién registra las compras? **Ambos: la responsable de almacén y administración.**
+- [x] ¿Cuáles son los 3 almacenes? **Insumos Planta Baja, Insumos 1er Piso y Almacén General.** El Almacén General se usa poco: arranca inactivo y se puede activar cuando haga falta.
+- [x] ¿Hay insumos sin vencimiento o con número de serie? **Hay insumos sin vencimiento (instrumental). No hay control por número de serie.** Los lotes sin vencimiento salen después de los que vencen (FEFO con vencimiento nulo al final).
+- [x] ¿Costo promedio o por lote? **Por lote**: cada lote vale su precio de compra y cada salida vale el precio de los lotes que descontó.
 
 ---
 
