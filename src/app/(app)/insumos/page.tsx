@@ -47,7 +47,7 @@ async function Contenido() {
             <tbody>
               {insumos.map((s) => (
                 <tr key={s.id} className={s.active ? "" : "text-tinta-suave"}>
-                  <td className="font-mono text-sm">{s.code}</td>
+                  <td className="font-mono text-sm whitespace-nowrap">{s.code}</td>
                   <td>
                     <Link href={`/insumos/${s.id}`} className="enlace">
                       {s.name}

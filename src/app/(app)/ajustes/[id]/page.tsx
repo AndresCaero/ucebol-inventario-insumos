@@ -73,7 +73,7 @@ async function Contenido({ params }: { params: PageProps<"/ajustes/[id]">["param
                       {l.supply.name}
                     </Link>
                   </td>
-                  <td className="font-mono text-sm">{l.lot.lotCode}</td>
+                  <td className="font-mono text-sm whitespace-nowrap">{l.lot.lotCode}</td>
                   <td>
                     <Vence expiresAt={l.lot.expiresAt} hoy={hoy} />
                   </td>

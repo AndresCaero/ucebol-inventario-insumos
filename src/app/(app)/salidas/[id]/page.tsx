@@ -96,7 +96,7 @@ async function Contenido({
                           </span>
                         </td>
                       )}
-                      <td className="font-mono text-sm">{m.lot.lotCode}</td>
+                      <td className="font-mono text-sm whitespace-nowrap">{m.lot.lotCode}</td>
                       <td>
                         <Vence expiresAt={m.lot.expiresAt} hoy={hoy} />
                       </td>

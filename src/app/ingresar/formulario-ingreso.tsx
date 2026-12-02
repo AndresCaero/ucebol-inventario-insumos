@@ -21,7 +21,10 @@ export function FormularioIngreso() {
       const res = await signIn.email({ email, password });
       if (res.error) {
         setError(
-          res.error.status === 401
+          // La contraseña era correcta, pero Administración le quitó el acceso (ver databaseHooks en auth.ts).
+          res.error.code === "FAILED_TO_CREATE_SESSION"
+            ? "Su cuenta no tiene acceso al sistema. Consulte con Administración."
+            : res.error.status === 401
             ? "El correo o la contraseña no coinciden."
             : res.error.status === 429
               ? "Demasiados intentos. Espere un momento y vuelva a probar."

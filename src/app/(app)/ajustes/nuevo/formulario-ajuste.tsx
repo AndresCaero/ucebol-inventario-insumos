@@ -88,7 +88,7 @@ export function FormularioAjuste({
                     {l.supplyName}
                     <span className="block text-xs text-tinta-suave">{l.supplyCode}</span>
                   </td>
-                  <td className="font-mono text-sm">{l.lotCode}</td>
+                  <td className="font-mono text-sm whitespace-nowrap">{l.lotCode}</td>
                   <td className={l.expired ? "font-semibold text-alerta" : "cifra"}>
                     {l.expiresAt ? `${fecha(l.expiresAt)}${l.expired ? " · vencido" : ""}` : "No vence"}
                   </td>

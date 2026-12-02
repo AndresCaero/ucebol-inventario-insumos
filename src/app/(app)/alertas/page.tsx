@@ -92,7 +92,7 @@ async function Contenido({ searchParams }: { searchParams: PageProps<"/alertas">
                       </Link>
                     </td>
                     <td>{r.warehouseName}</td>
-                    <td className="font-mono text-sm">{r.lotCode}</td>
+                    <td className="font-mono text-sm whitespace-nowrap">{r.lotCode}</td>
                     <td>
                       <Vence expiresAt={r.expiresAt} hoy={hoy} />
                     </td>

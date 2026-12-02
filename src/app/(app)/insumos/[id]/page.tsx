@@ -77,7 +77,7 @@ async function Contenido({ params }: { params: PageProps<"/insumos/[id]">["param
                   {stocks.map((st) => (
                     <tr key={st.id}>
                       <td>{st.warehouse.name}</td>
-                      <td className="font-mono text-sm">{st.lot.lotCode}</td>
+                      <td className="font-mono text-sm whitespace-nowrap">{st.lot.lotCode}</td>
                       <td>
                         <Vence expiresAt={st.lot.expiresAt} hoy={hoy} />
                       </td>

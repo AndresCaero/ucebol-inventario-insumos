@@ -96,7 +96,7 @@ async function Contenido({ searchParams }: { searchParams: PageProps<"/existenci
                   {f.lots.map((l) => (
                     <tr key={l.lot.id}>
                       <td className="pl-6 text-sm text-tinta-suave">Lote</td>
-                      <td className="font-mono text-sm">{l.lot.lotCode}</td>
+                      <td className="font-mono text-sm whitespace-nowrap">{l.lot.lotCode}</td>
                       <td>
                         <Vence expiresAt={l.lot.expiresAt} hoy={hoy} />
                       </td>

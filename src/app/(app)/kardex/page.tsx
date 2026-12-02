@@ -173,7 +173,7 @@ async function Contenido({ searchParams }: { searchParams: PageProps<"/kardex">[
                   <Referencia m={m} />
                 </td>
                 {!almacen && <td>{m.warehouse.name}</td>}
-                <td className="font-mono text-sm">{m.lot.lotCode}</td>
+                <td className="font-mono text-sm whitespace-nowrap">{m.lot.lotCode}</td>
                 <td className="num text-ok">{m.quantity > 0 ? m.quantity : ""}</td>
                 <td className="num text-alerta">{m.quantity < 0 ? -m.quantity : ""}</td>
                 <td className="num font-semibold">{m.balance}</td>

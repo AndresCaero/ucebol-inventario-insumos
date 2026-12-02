@@ -17,6 +17,7 @@
     "db:deploy": "prisma migrate deploy",
     "db:seed": "prisma db seed",
     "db:crear-admin": "tsx prisma/crear-admin.ts",
+    "db:verificar": "tsx prisma/verificar.ts",
     "db:studio": "prisma studio",
     "db:reset": "prisma migrate reset"
   },
