@@ -43,6 +43,29 @@ export async function crearUsuario(_prev: Result<unknown> | null, data: FormData
   });
 }
 
+const restablecerSchema = z.object({
+  userId: z.string().min(1, "Elija la cuenta."),
+  password: z.string().min(8, "La contraseña nueva debe tener al menos 8 caracteres.").max(128),
+});
+
+/**
+ * Asigna una contraseña nueva a una cuenta (olvido de contraseña). Se cierran
+ * sus sesiones abiertas; la persona la cambia luego en «Mi cuenta».
+ */
+export async function restablecerContrasena(_prev: Result<unknown> | null, data: FormData): Promise<Result<null>> {
+  await requireAdmin();
+  return guard(async () => {
+    const d = restablecerSchema.parse(Object.fromEntries(data));
+    const { count } = await prisma.account.updateMany({
+      where: { userId: d.userId, providerId: "credential" },
+      data: { password: await hashPassword(d.password) },
+    });
+    if (count === 0) throw new InventoryError("Esa cuenta no tiene contraseña registrada.");
+    await prisma.session.deleteMany({ where: { userId: d.userId } });
+    return null;
+  });
+}
+
 /**
  * Quita o devuelve el acceso a una cuenta (no se borra: su nombre queda en el
  * kardex). Al quitarlo se cierran sus sesiones abiertas.

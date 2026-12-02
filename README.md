@@ -15,7 +15,9 @@ Inventario de insumos médicos y de prácticas odontológicas de la Clínica Uni
 - **Reportes** en pantalla, Excel y PDF: existencias, movimientos, vencimientos y consumo por práctica, docente, materia, categoría e insumo. Muestran si las existencias cuadran con el kardex.
 - **Traslados** entre almacenes, que conservan el lote, el vencimiento y el costo.
 - **Ajustes:** conteo físico, baja por vencimiento y merma, con su motivo.
-- **Roles:** Responsable de almacén, Administración (además maneja almacenes y usuarios) y Auditoría (solo lectura). Las cuentas las crea Administración, que también puede quitarles el acceso.
+- **Roles:** Responsable de almacén, Administración (además maneja almacenes y usuarios) y Auditoría (solo lectura). Las cuentas las crea Administración, que también puede quitarles el acceso o asignarles una contraseña nueva si la olvidan.
+
+Guía de uso para el personal: [Guía de uso · Inventario de insumos UCEBOL](https://claude.ai/artifact/YRMAbpkmkGNaahWn5DTT9i) (documento compartible; también se exporta a PDF o Word).
 
 Almacenes: Insumos Planta Baja y Insumos 1er Piso (activos) y Almacén General (inactivo, se activa en *Almacenes*).
 

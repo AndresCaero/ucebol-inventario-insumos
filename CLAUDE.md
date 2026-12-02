@@ -56,7 +56,7 @@ Ojo: `preview_start` toma `E:\PROYECTOS\.claude\launch.json` (farmacia); para es
 ## Roles
 
 - **RESPONSABLE** (responsable de almacén): entradas, salidas, traslados, ajustes, insumos y catálogos.
-- **ADMINISTRACION**: todo lo anterior, más almacenes y usuarios (crear, cambiar rol, quitar acceso).
+- **ADMINISTRACION**: todo lo anterior, más almacenes y usuarios (crear, cambiar rol, quitar acceso, restablecer contraseña).
 - **AUDITORIA**: solo lectura de todo, incluidos reportes.
 
 ## Reglas del proyecto

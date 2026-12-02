@@ -7,7 +7,7 @@ import { prisma } from "@/lib/db";
 import { requireAdmin } from "@/lib/dal";
 import { formatDateBo } from "@/lib/fechas";
 import { ROLE_LABEL } from "@/lib/labels";
-import { cambiarAcceso, crearUsuario } from "./actions";
+import { cambiarAcceso, crearUsuario, restablecerContrasena } from "./actions";
 import { SelectorRol } from "./selector-rol";
 
 export const metadata: Metadata = { title: "Usuarios" };
@@ -72,6 +72,24 @@ async function Contenido() {
           { name: "password", label: "Contraseña (mín. 8)", type: "password", required: true, autoComplete: "new-password" },
         ]}
       />
+      <div className="lg:col-start-2">
+        <FormularioSimple
+          titulo="Restablecer contraseña"
+          boton="Asignar contraseña nueva"
+          exito="Contraseña asignada. Pásela a la persona; sus sesiones abiertas se cerraron."
+          accion={restablecerContrasena}
+          campos={[
+            {
+              name: "userId",
+              label: "Cuenta",
+              required: true,
+              ancho: "completo",
+              options: Object.fromEntries(users.filter((u) => u.id !== me.id).map((u) => [u.id, `${u.name} · ${u.email}`])),
+            },
+            { name: "password", label: "Contraseña nueva (mín. 8)", type: "password", required: true, autoComplete: "new-password", ancho: "completo" },
+          ]}
+        />
+      </div>
     </div>
   );
 }
