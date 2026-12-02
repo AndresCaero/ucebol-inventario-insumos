@@ -120,11 +120,13 @@ Llega la compra → se registra la entrada (lote, vencimiento, precio, almacén)
 
 | # | Fase | Descripción | Estado | Paralelo | Depende | Plan PRP |
 |---|---|---|---|---|---|---|
-| 1 | Base y modelo | Stack, esquema de insumos, almacenes, lotes, movimientos, roles | pending | - | - | - |
-| 2 | Entradas | Registro de compras por lote | pending | - | 1 | - |
-| 3 | Salidas por ficha | Entrega con FEFO y kardex | pending | - | 2 | - |
-| 4 | Alertas y reportes | Vencimientos, stock mínimo, reportes Excel/PDF | pending | con 5 | 3 | - |
-| 5 | Transferencias y ajustes | Movimiento entre almacenes, conteo físico | pending | con 4 | 3 | - |
+| 1 | Base y modelo | Stack, esquema de insumos, almacenes, lotes, movimientos, roles | complete | - | - | [fase-1](../plans/fase-1-base-y-modelo.plan.md) |
+| 2 | Entradas | Registro de compras por lote | complete | - | 1 | [fase-2](../plans/fase-2-entradas.plan.md) |
+| 3 | Salidas por ficha | Entrega con FEFO y kardex | complete | - | 2 | [fase-3](../plans/fase-3-salidas-por-ficha.plan.md) |
+| 4 | Alertas y reportes | Vencimientos, stock mínimo, reportes Excel/PDF | complete | con 5 | 3 | [fase-4](../plans/fase-4-alertas-y-reportes.plan.md) |
+| 5 | Transferencias y ajustes | Movimiento entre almacenes, conteo físico | complete | con 4 | 3 | [fase-5](../plans/fase-5-traslados-y-ajustes.plan.md) |
+
+Resultado (2026-12-02): las cinco fases están en producción en https://ucebol-inventario-insumos.vercel.app. Criterios de éxito comprobados en el navegador contra Neon `dev`: una entrada aparece en las existencias del almacén correcto; una salida por ficha descontó primero el lote que vence antes (aunque llegó después); la ficha repetida se avisa y se bloquea en el mismo almacén; el reporte cuadra con el kardex (`pnpm db:verificar`: 0 diferencias); el conteo físico se registra con sus diferencias.
 
 ### Detalle de fases
 
